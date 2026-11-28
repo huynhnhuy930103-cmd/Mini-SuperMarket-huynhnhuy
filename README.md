@@ -1,12 +1,21 @@
 # 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
 
+
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
 > **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) & Kết nối WinForms Client (CRUD)
+
+
+---
+
 
 ## 🏗️ 1. Mô hình Kiến trúc Hệ thống (Client - Server)
 Dự án được tổ chức theo mô hình phân tầng chuẩn mực gồm 2 project độc lập trong cùng một Solution:
 * **`MiniSupermarket.API` (Backend):** Dự án ASP.NET Core Web API (.NET 8.0) chịu trách nhiệm quản lý dữ liệu, xử lý nghiệp vụ và cung cấp các RESTful API chuẩn hóa (GET, POST, PUT, DELETE, Search).
 * **`MiniSupermarket.WinForms` (Frontend Client):** Ứng dụng Windows Forms (.NET 8.0) đóng vai trò giao diện quản lý tại quầy, sử dụng `HttpClient` và `System.Net.Http.Json` để giao tiếp với Web API và hiển thị dữ liệu trực quan lên `DataGridView`.
+
+
+---
+
 
 ## 🛠️ 2. Công nghệ & Công cụ Sử dụng
 * **Ngôn ngữ lập trình:** C# (.NET 8.0)
@@ -15,7 +24,12 @@ Dự án được tổ chức theo mô hình phân tầng chuẩn mực gồm 2 
 * **Kiểm thử API:** Swagger UI (`Swashbuckle.AspNetCore`)
 * **Môi trường phát triển:** Visual Studio 2022 / 2026
 
+
+---
+
+
 ## 📂 3. Cấu trúc Solution & Các phân hệ đã hoàn thành
+```text
 Mini-SuperMarket-hotensinhvien/
 │
 ├── MiniSupermarket.API/                # Dự án Backend Web API
