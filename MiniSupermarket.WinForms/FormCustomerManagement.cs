@@ -79,6 +79,8 @@ namespace MiniSupermarket.WinForms
             btnDelete = AddButton("Xóa", 490, 300);
             btnClear = AddButton("Làm mới", 620, 300);
 
+
+
             AddLabel("Tìm kiếm:", 60, 370);
             txtSearch = AddTextBox(210, 365, 400);
             btnSearch = AddButton("Tìm kiếm", 650, 360);
@@ -118,6 +120,8 @@ namespace MiniSupermarket.WinForms
             // Tự tải danh sách khi mở form
             this.Load += async (s, e) => await LoadCustomers();
         }
+
+
 
         private void AddLabel(string text, int x, int y)
         {
@@ -452,6 +456,8 @@ namespace MiniSupermarket.WinForms
             return "Yêu cầu thất bại. Mã lỗi: " +
                    (int)response.StatusCode + "\n" + content;
         }
+
+
     }
 
     // DTO nhận và gửi dữ liệu khách hàng với API
@@ -464,4 +470,6 @@ namespace MiniSupermarket.WinForms
         public int RewardPoints { get; set; }
         public string MembershipRank { get; set; } = "Chuẩn";
     }
+
+
 }
