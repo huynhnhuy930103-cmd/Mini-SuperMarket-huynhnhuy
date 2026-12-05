@@ -66,11 +66,11 @@ namespace MiniSupermarket.WinForms
             txtAddress = AddTextBox(210, 235, 280);
 
             AddLabel("Điểm tích lũy:", 550, 90);
-            txtPoints = AddTextBox(680, 85, 230);
+            txtPoints = AddTextBox(700, 85, 210);
             txtPoints.Text = "0";
 
             AddLabel("Hạng thành viên:", 550, 140);
-            txtRank = AddTextBox(680, 135, 230);
+            txtRank = AddTextBox(700, 135, 210);
             txtRank.Text = "Chuẩn";
 
             btnLoad = AddButton("Tải danh sách", 60, 300);
