@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
 namespace MiniSupermarket.API.Controllers
 {
+    [Authorize(Roles = "Admin,Cashier")]
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/customers
     [ApiController]
     public class CustomersController : ControllerBase
@@ -94,8 +96,9 @@ namespace MiniSupermarket.API.Controllers
             return NoContent();
         }
 
-        // 6. DELETE: Xóa khách hàng theo ID (DELETE /api/customers/{id})
+        // 6. DELETE: Chỉ tài khoản có Role = Admin mới được phép xóa khách hàng
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             var customer = _customers.FirstOrDefault(c => c.CustomerId == id);

@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -24,15 +24,35 @@ namespace MiniSupermarket.WinForms
         private Button btnDelete;
         private Button btnSearch;
 
-        // Kết nối API
-        private readonly HttpClient client = new HttpClient
+        // Lấy HttpClient đã gắn JWT Token
+        private HttpClient GetAuthenticatedClient()
         {
-            BaseAddress = new Uri("http://localhost:5101/api/")
-        };
+            if (!SessionManager.IsLoggedIn)
+            {
+                throw new Exception("Bạn chưa đăng nhập hệ thống!");
+            }
+
+            return ApiClientService.GetAuthenticatedClient();
+        }
 
         public FormCategoryManagement()
         {
             CreateInterface();
+            this.Load += FormCategoryManagement_Load;
+        }
+
+        // Kiểm tra quyền khi mở form
+        private void FormCategoryManagement_Load(object sender, EventArgs e)
+        {
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
+            this.Text =
+                "Quản lý danh mục - Quyền hiện tại: "
+                + SessionManager.CurrentRole;
         }
 
         // Tạo giao diện
@@ -128,6 +148,20 @@ namespace MiniSupermarket.WinForms
             btnDelete.Click += btnDelete_Click;
             btnSearch.Click += btnSearch_Click;
 
+
+            Button btnBack = new Button
+            {
+                Text = "← Trang chủ",
+                Location = new Point(760, 300),
+                Size = new Size(140, 38)
+            };
+
+            btnBack.Click += (s, e) =>
+            {
+                this.Close();
+            };
+
+            this.Controls.Add(btnBack);
             // Sự kiện chọn dòng
             dgvCategories.CellClick += dgvCategories_CellClick;
         }
@@ -158,6 +192,37 @@ namespace MiniSupermarket.WinForms
             return btn;
         }
 
+        // Kiểm tra lỗi phản hồi từ API
+        private async Task CheckResponse(HttpResponseMessage response)
+        {
+            if (response.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                SessionManager.Logout();
+
+                throw new Exception(
+                    "Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn!"
+                );
+            }
+
+            if (response.StatusCode ==
+                System.Net.HttpStatusCode.Forbidden)
+            {
+                throw new Exception(
+                    "Bạn không có quyền thực hiện chức năng này!"
+                );
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                string error = await response.Content.ReadAsStringAsync();
+
+                throw new Exception(
+                    "API trả về lỗi: " + error
+                );
+            }
+        }
+
         // 1. TẢI DANH SÁCH
         private async void btnLoad_Click(object sender, EventArgs e)
         {
@@ -170,10 +235,15 @@ namespace MiniSupermarket.WinForms
             {
                 btnLoad.Enabled = false;
 
+                HttpClient client = GetAuthenticatedClient();
+
+                HttpResponseMessage response =
+                    await client.GetAsync("categories");
+
+                await CheckResponse(response);
+
                 List<Category> categories =
-                    await client.GetFromJsonAsync<List<Category>>(
-                        "categories"
-                    );
+                    await response.Content.ReadFromJsonAsync<List<Category>>();
 
                 dgvCategories.DataSource = null;
                 dgvCategories.DataSource = categories;
@@ -212,6 +282,8 @@ namespace MiniSupermarket.WinForms
 
             try
             {
+                HttpClient client = GetAuthenticatedClient();
+
                 Category newCategory = new Category
                 {
                     CategoryName = txtCategoryName.Text.Trim(),
@@ -224,31 +296,30 @@ namespace MiniSupermarket.WinForms
                         newCategory
                     );
 
-                if (response.IsSuccessStatusCode)
-                {
-                    MessageBox.Show("Thêm danh mục thành công!");
+                await CheckResponse(response);
 
-                    ClearInputs();
-                    await LoadCategoriesWithoutMessage();
-                }
-                else
-                {
-                    MessageBox.Show(
-                        "Thêm thất bại: " +
-                        await response.Content.ReadAsStringAsync()
-                    );
-                }
+                MessageBox.Show("Thêm danh mục thành công!");
+
+                ClearInputs();
+                await LoadCategoriesWithoutMessage();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi: " + ex.Message);
+                MessageBox.Show(
+                    "Thêm danh mục thất bại: " + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
         // 3. CẬP NHẬT DANH MỤC
         private async void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(txtId.Text, out int id))
+            int id;
+
+            if (!int.TryParse(txtId.Text, out id))
             {
                 MessageBox.Show("Vui lòng chọn danh mục cần cập nhật!");
                 return;
@@ -262,6 +333,8 @@ namespace MiniSupermarket.WinForms
 
             try
             {
+                HttpClient client = GetAuthenticatedClient();
+
                 Category updateCategory = new Category
                 {
                     CategoryId = id,
@@ -275,31 +348,36 @@ namespace MiniSupermarket.WinForms
                         updateCategory
                     );
 
-                if (response.IsSuccessStatusCode)
-                {
-                    MessageBox.Show("Cập nhật danh mục thành công!");
+                await CheckResponse(response);
 
-                    ClearInputs();
-                    await LoadCategoriesWithoutMessage();
-                }
-                else
-                {
-                    MessageBox.Show(
-                        "Cập nhật thất bại: " +
-                        await response.Content.ReadAsStringAsync()
-                    );
-                }
+                MessageBox.Show("Cập nhật danh mục thành công!");
+
+                ClearInputs();
+                await LoadCategoriesWithoutMessage();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi: " + ex.Message);
+                MessageBox.Show(
+                    "Cập nhật thất bại: " + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
         // 4. XÓA DANH MỤC
         private async void btnDelete_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(txtId.Text, out int id))
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                MessageBox.Show("Chỉ Admin mới có quyền xóa danh mục!");
+                return;
+            }
+
+            int id;
+
+            if (!int.TryParse(txtId.Text, out id))
             {
                 MessageBox.Show("Vui lòng chọn danh mục cần xóa!");
                 return;
@@ -313,31 +391,32 @@ namespace MiniSupermarket.WinForms
             );
 
             if (confirm != DialogResult.Yes)
+            {
                 return;
+            }
 
             try
             {
+                HttpClient client = GetAuthenticatedClient();
+
                 HttpResponseMessage response =
                     await client.DeleteAsync("categories/" + id);
 
-                if (response.IsSuccessStatusCode)
-                {
-                    MessageBox.Show("Xóa danh mục thành công!");
+                await CheckResponse(response);
 
-                    ClearInputs();
-                    await LoadCategoriesWithoutMessage();
-                }
-                else
-                {
-                    MessageBox.Show(
-                        "Xóa thất bại: " +
-                        await response.Content.ReadAsStringAsync()
-                    );
-                }
+                MessageBox.Show("Xóa danh mục thành công!");
+
+                ClearInputs();
+                await LoadCategoriesWithoutMessage();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi: " + ex.Message);
+                MessageBox.Show(
+                    "Xóa thất bại: " + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
@@ -353,36 +432,54 @@ namespace MiniSupermarket.WinForms
 
             try
             {
+                HttpClient client = GetAuthenticatedClient();
+
                 string keyword = Uri.EscapeDataString(
                     txtKeyword.Text.Trim()
                 );
 
-                List<Category> result =
-                    await client.GetFromJsonAsync<List<Category>>(
+                HttpResponseMessage response =
+                    await client.GetAsync(
                         "categories/search?keyword=" + keyword
                     );
+
+                await CheckResponse(response);
+
+                List<Category> result =
+                    await response.Content.ReadFromJsonAsync<List<Category>>();
 
                 dgvCategories.DataSource = null;
                 dgvCategories.DataSource = result;
 
                 MessageBox.Show(
                     "Tìm kiếm hoàn tất! Tìm thấy " +
-                    (result?.Count ?? 0) + " danh mục."
+                    (result == null ? 0 : result.Count) +
+                    " danh mục."
                 );
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Tìm kiếm thất bại: " + ex.Message);
+                MessageBox.Show(
+                    "Tìm kiếm thất bại: " + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
-        // Tải lại bảng mà không hiện thông báo
+        // Tải lại bảng không hiện thông báo
         private async Task LoadCategoriesWithoutMessage()
         {
+            HttpClient client = GetAuthenticatedClient();
+
+            HttpResponseMessage response =
+                await client.GetAsync("categories");
+
+            await CheckResponse(response);
+
             List<Category> categories =
-                await client.GetFromJsonAsync<List<Category>>(
-                    "categories"
-                );
+                await response.Content.ReadFromJsonAsync<List<Category>>();
 
             dgvCategories.DataSource = null;
             dgvCategories.DataSource = categories;
@@ -406,13 +503,19 @@ namespace MiniSupermarket.WinForms
                 DataGridViewRow row = dgvCategories.Rows[e.RowIndex];
 
                 txtId.Text =
-                    row.Cells["CategoryId"].Value?.ToString() ?? "";
+                    row.Cells["CategoryId"].Value == null
+                    ? ""
+                    : row.Cells["CategoryId"].Value.ToString();
 
                 txtCategoryName.Text =
-                    row.Cells["CategoryName"].Value?.ToString() ?? "";
+                    row.Cells["CategoryName"].Value == null
+                    ? ""
+                    : row.Cells["CategoryName"].Value.ToString();
 
                 txtDescription.Text =
-                    row.Cells["Description"].Value?.ToString() ?? "";
+                    row.Cells["Description"].Value == null
+                    ? ""
+                    : row.Cells["Description"].Value.ToString();
             }
         }
     }
