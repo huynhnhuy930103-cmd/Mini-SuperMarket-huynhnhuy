@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
 
+
 namespace MiniSupermarket.WinForms
 {
     internal static class Program

@@ -3,8 +3,17 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Đăng ký Entity Framework Core và kết nối SQL Server
+builder.Services.AddDbContext<SupermarketDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
 
 // 1. Cấu hình JWT Authentication
 var jwtSecret = builder.Configuration["JwtSettings:Secret"]
