@@ -89,23 +89,25 @@ namespace MiniSupermarket.API.Data
             );
 
             // Data Seeding: Customers
+
             modelBuilder.Entity<Customer>().HasData(
-                new Customer { CustomerId = 1, CustomerName = "Nguyễn Văn An", PhoneNumber = "0900000001", Address = "Quận 1, TP.HCM", RewardPoints = 120, MembershipRank = "Bạc" },
-                new Customer { CustomerId = 2, CustomerName = "Trần Thị Bình", PhoneNumber = "0900000002", Address = "Quận 3, TP.HCM", RewardPoints = 250, MembershipRank = "Vàng" },
-                new Customer { CustomerId = 3, CustomerName = "Lê Minh Cường", PhoneNumber = "0900000003", Address = "Thủ Đức, TP.HCM", RewardPoints = 80, MembershipRank = "Chuẩn" },
-                new Customer { CustomerId = 4, CustomerName = "Phạm Thị Dung", PhoneNumber = "0900000004", Address = "Quận 7, TP.HCM", RewardPoints = 500, MembershipRank = "Kim cương" },
-                new Customer { CustomerId = 5, CustomerName = "Hoàng Văn Em", PhoneNumber = "0900000005", Address = "Bình Thạnh, TP.HCM", RewardPoints = 160, MembershipRank = "Bạc" },
-                new Customer { CustomerId = 6, CustomerName = "Vũ Thị Giang", PhoneNumber = "0900000006", Address = "Gò Vấp, TP.HCM", RewardPoints = 320, MembershipRank = "Vàng" },
-                new Customer { CustomerId = 7, CustomerName = "Đặng Quốc Huy", PhoneNumber = "0900000007", Address = "Tân Bình, TP.HCM", RewardPoints = 40, MembershipRank = "Chuẩn" },
-                new Customer { CustomerId = 8, CustomerName = "Bùi Ngọc Lan", PhoneNumber = "0900000008", Address = "Phú Nhuận, TP.HCM", RewardPoints = 600, MembershipRank = "Kim cương" },
-                new Customer { CustomerId = 9, CustomerName = "Đỗ Thành Nam", PhoneNumber = "0900000009", Address = "Quận 5, TP.HCM", RewardPoints = 210, MembershipRank = "Vàng" },
-                new Customer { CustomerId = 10, CustomerName = "Ngô Thị Oanh", PhoneNumber = "0900000010", Address = "Quận 10, TP.HCM", RewardPoints = 90, MembershipRank = "Chuẩn" },
-                new Customer { CustomerId = 11, CustomerName = "Dương Minh Phúc", PhoneNumber = "0900000011", Address = "Quận 12, TP.HCM", RewardPoints = 180, MembershipRank = "Bạc" },
-                new Customer { CustomerId = 12, CustomerName = "Hồ Thị Quỳnh", PhoneNumber = "0900000012", Address = "Nhà Bè, TP.HCM", RewardPoints = 450, MembershipRank = "Vàng" },
-                new Customer { CustomerId = 13, CustomerName = "Mai Quốc Thắng", PhoneNumber = "0900000013", Address = "Bình Chánh, TP.HCM", RewardPoints = 30, MembershipRank = "Chuẩn" },
-                new Customer { CustomerId = 14, CustomerName = "Phan Thị Uyên", PhoneNumber = "0900000014", Address = "Hóc Môn, TP.HCM", RewardPoints = 700, MembershipRank = "Kim cương" },
-                new Customer { CustomerId = 15, CustomerName = "Cao Văn Việt", PhoneNumber = "0900000015", Address = "Củ Chi, TP.HCM", RewardPoints = 275, MembershipRank = "Vàng" }
+                new Customer { CustomerId = 1, CustomerName = "Nguyễn Văn An", PhoneNumber = "0900000001", Address = "25 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP.HCM", RewardPoints = 120, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 2, CustomerName = "Trần Thị Bình", PhoneNumber = "0900000002", Address = "118 Lê Văn Sỹ, Phường 13, Quận 3, TP.HCM", RewardPoints = 250, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 3, CustomerName = "Lê Minh Cường", PhoneNumber = "42 Võ Văn Ngân, Phường Bình Thọ, TP. Thủ Đức, TP.HCM", RewardPoints = 80, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 4, CustomerName = "Phạm Thị Dung", PhoneNumber = "0900000004", Address = "86 Nguyễn Thị Thập, Phường Tân Phú, Quận 7, TP.HCM", RewardPoints = 500, MembershipRank = "Kim cương" },
+                new Customer { CustomerId = 5, CustomerName = "Hoàng Văn Em", PhoneNumber = "0900000005", Address = "215 Xô Viết Nghệ Tĩnh, Phường 17, Quận Bình Thạnh, TP.HCM", RewardPoints = 160, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 6, CustomerName = "Vũ Thị Giang", PhoneNumber = "0900000006", Address = "34 Quang Trung, Phường 10, Quận Gò Vấp, TP.HCM", RewardPoints = 320, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 7, CustomerName = "Đặng Quốc Huy", PhoneNumber = "0900000007", Address = "120 Trường Chinh, Phường 12, Quận Tân Bình, TP.HCM", RewardPoints = 40, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 8, CustomerName = "Bùi Ngọc Lan", PhoneNumber = "0900000008", Address = "72 Phan Đăng Lưu, Phường 5, Quận Phú Nhuận, TP.HCM", RewardPoints = 600, MembershipRank = "Kim cương" },
+                new Customer { CustomerId = 9, CustomerName = "Đỗ Thành Nam", PhoneNumber = "0900000009", Address = "19 Nguyễn Văn Cừ, Phường 1, Quận 5, TP.HCM", RewardPoints = 210, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 10, CustomerName = "Ngô Thị Oanh", PhoneNumber = "0900000010", Address = "105 Sư Vạn Hạnh, Phường 12, Quận 10, TP.HCM", RewardPoints = 90, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 11, CustomerName = "Dương Minh Phúc", PhoneNumber = "0900000011", Address = "56 Nguyễn Văn Quá, Phường Đông Hưng Thuận, Quận 12, TP.HCM", RewardPoints = 180, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 12, CustomerName = "Hồ Thị Quỳnh", PhoneNumber = "0900000012", Address = "15 Huỳnh Tấn Phát, Thị trấn Nhà Bè, Huyện Nhà Bè, TP.HCM", RewardPoints = 450, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 13, CustomerName = "Mai Quốc Thắng", PhoneNumber = "0900000013", Address = "28 Nguyễn Hữu Trí, Thị trấn Tân Túc, Huyện Bình Chánh, TP.HCM", RewardPoints = 30, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 14, CustomerName = "Phan Thị Uyên", PhoneNumber = "0900000014", Address = "9 Lê Văn Khương, Xã Bà Điểm, Huyện Hóc Môn, TP.HCM", RewardPoints = 700, MembershipRank = "Kim cương" },
+                new Customer { CustomerId = 15, CustomerName = "Cao Văn Việt", PhoneNumber = "0900000015", Address = "33 Tỉnh lộ 8, Thị trấn Củ Chi, Huyện Củ Chi, TP.HCM", RewardPoints = 275, MembershipRank = "Vàng" }
             );
+
 
             // Data Seeding: Users
             modelBuilder.Entity<User>().HasData(
