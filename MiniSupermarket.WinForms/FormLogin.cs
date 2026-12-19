@@ -1,4 +1,3 @@
-
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -7,12 +6,15 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormLogin : Form
     {
+        private Panel panelHeader;
         private Label lblTitle;
+        private Label lblSubtitle;
         private Label lblUser;
         private Label lblPass;
         private TextBox txtUser;
         private TextBox txtPass;
         private Button btnLogin;
+        private Label lblHint;
 
         public FormLogin()
         {
@@ -23,51 +25,109 @@ namespace MiniSupermarket.WinForms
         // Tạo giao diện đăng nhập
         private void CreateLoginUI()
         {
-            this.Text = "Đăng nhập hệ thống";
-            this.Size = new Size(450, 380);
+            this.Text = "Đăng nhập hệ thống - MiniMart POS";
+            this.Size = new Size(460, 410);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
+            this.BackColor = Color.FromArgb(244, 245, 247);
 
-            lblTitle = new Label();
-            lblTitle.Text = "MINI SUPERMARKET";
-            lblTitle.Font = new Font("Arial", 18, FontStyle.Bold);
-            lblTitle.AutoSize = false;
-            lblTitle.TextAlign = ContentAlignment.MiddleCenter;
-            lblTitle.Location = new Point(50, 35);
-            lblTitle.Size = new Size(330, 40);
+            panelHeader = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 95,
+                BackColor = Color.FromArgb(24, 30, 48)
+            };
 
-            lblUser = new Label();
-            lblUser.Text = "Tên đăng nhập:";
-            lblUser.Location = new Point(50, 110);
-            lblUser.Size = new Size(130, 25);
+            lblTitle = new Label
+            {
+                Text = "MINIMART POS",
+                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Location = new Point(20, 18),
+                Size = new Size(405, 36)
+            };
 
-            txtUser = new TextBox();
-            txtUser.Location = new Point(180, 108);
-            txtUser.Size = new Size(200, 25);
+            lblSubtitle = new Label
+            {
+                Text = "Hệ thống Quản lý Bán lẻ & Tồn kho Siêu thị Mini",
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Regular),
+                ForeColor = Color.FromArgb(200, 210, 230),
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Location = new Point(20, 56),
+                Size = new Size(405, 24),
+                UseMnemonic = false
+            };
 
-            lblPass = new Label();
-            lblPass.Text = "Mật khẩu:";
-            lblPass.Location = new Point(50, 165);
-            lblPass.Size = new Size(130, 25);
+            panelHeader.Controls.Add(lblTitle);
+            panelHeader.Controls.Add(lblSubtitle);
 
-            txtPass = new TextBox();
-            txtPass.Location = new Point(180, 163);
-            txtPass.Size = new Size(200, 25);
-            txtPass.UseSystemPasswordChar = true;
+            lblUser = new Label
+            {
+                Text = "Tên đăng nhập:",
+                Font = new Font("Segoe UI", 10, FontStyle.Regular),
+                Location = new Point(55, 132),
+                Size = new Size(130, 25)
+            };
 
-            btnLogin = new Button();
-            btnLogin.Text = "Đăng nhập hệ thống";
-            btnLogin.Location = new Point(110, 230);
-            btnLogin.Size = new Size(220, 40);
+            txtUser = new TextBox
+            {
+                Font = new Font("Segoe UI", 10.5f),
+                Location = new Point(185, 128),
+                Size = new Size(210, 28)
+            };
+
+            lblPass = new Label
+            {
+                Text = "Mật khẩu:",
+                Font = new Font("Segoe UI", 10, FontStyle.Regular),
+                Location = new Point(55, 184),
+                Size = new Size(130, 25)
+            };
+
+            txtPass = new TextBox
+            {
+                Font = new Font("Segoe UI", 10.5f),
+                Location = new Point(185, 180),
+                Size = new Size(210, 28),
+                UseSystemPasswordChar = true
+            };
+
+            btnLogin = new Button
+            {
+                Text = "ĐĂNG NHẬP HỆ THỐNG",
+                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+                BackColor = Color.FromArgb(41, 100, 180),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Location = new Point(55, 242),
+                Size = new Size(340, 44),
+                Cursor = Cursors.Hand
+            };
+            btnLogin.FlatAppearance.BorderSize = 0;
             btnLogin.Click += btnLogin_Click;
 
-            this.Controls.Add(lblTitle);
+            lblHint = new Label
+            {
+                Text = "Tài khoản mẫu (MK: 123456): admin01 | cashier01 | ware01",
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Italic),
+                ForeColor = Color.DimGray,
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Location = new Point(20, 308),
+                Size = new Size(410, 24)
+            };
+
+            this.Controls.Add(panelHeader);
             this.Controls.Add(lblUser);
             this.Controls.Add(txtUser);
             this.Controls.Add(lblPass);
             this.Controls.Add(txtPass);
             this.Controls.Add(btnLogin);
+            this.Controls.Add(lblHint);
 
             this.AcceptButton = btnLogin;
         }
@@ -78,8 +138,7 @@ namespace MiniSupermarket.WinForms
             string username = txtUser.Text.Trim();
             string password = txtPass.Text;
 
-            if (string.IsNullOrEmpty(username) ||
-                string.IsNullOrEmpty(password))
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
                 MessageBox.Show(
                     "Vui lòng nhập đầy đủ tài khoản và mật khẩu!",
@@ -93,30 +152,23 @@ namespace MiniSupermarket.WinForms
             try
             {
                 btnLogin.Enabled = false;
-                btnLogin.Text = "Đang đăng nhập...";
+                btnLogin.Text = "ĐANG ĐĂNG NHẬP...";
 
-                bool success = await ApiClientService.LoginAsync(
-                    username,
-                    password
-                );
+                bool success = await ApiClientService.LoginAsync(username, password);
 
                 if (success)
                 {
-                    MessageBox.Show(
-                        "Đăng nhập thành công với quyền: " +
-                        SessionManager.CurrentRole,
-                        "Thông báo",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information
-                    );
-
                     this.DialogResult = DialogResult.OK;
                     this.Close();
                 }
                 else
                 {
+                    string errorMsg = string.IsNullOrEmpty(ApiClientService.LastErrorMessage)
+                        ? "Sai tài khoản hoặc mật khẩu!"
+                        : ApiClientService.LastErrorMessage;
+
                     MessageBox.Show(
-                        "Sai tài khoản hoặc mật khẩu!",
+                        errorMsg,
                         "Đăng nhập thất bại",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error
@@ -135,7 +187,7 @@ namespace MiniSupermarket.WinForms
             finally
             {
                 btnLogin.Enabled = true;
-                btnLogin.Text = "Đăng nhập hệ thống";
+                btnLogin.Text = "ĐĂNG NHẬP HỆ THỐNG";
             }
         }
     }

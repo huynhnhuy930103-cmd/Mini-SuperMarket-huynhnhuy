@@ -322,7 +322,7 @@ namespace MiniSupermarket.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderId"));
 
-                    b.Property<int>("CustomerId")
+                    b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("DiscountAmount")
@@ -1120,6 +1120,96 @@ namespace MiniSupermarket.API.Migrations
                             PasswordHash = "123456",
                             Role = "Cashier",
                             Username = "cashier13"
+                        },
+                        new
+                        {
+                            UserId = 16,
+                            CreatedAt = new DateTime(2026, 1, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Nguyễn Quản Trị",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Admin",
+                            Username = "admin01"
+                        },
+                        new
+                        {
+                            UserId = 17,
+                            CreatedAt = new DateTime(2026, 1, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Trần Giám Đốc",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Admin",
+                            Username = "admin02"
+                        },
+                        new
+                        {
+                            UserId = 18,
+                            CreatedAt = new DateTime(2026, 1, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Ngô Quản Kho",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Warehouse",
+                            Username = "ware01"
+                        },
+                        new
+                        {
+                            UserId = 19,
+                            CreatedAt = new DateTime(2026, 1, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Bùi Kiểm Kê",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Warehouse",
+                            Username = "ware02"
+                        },
+                        new
+                        {
+                            UserId = 20,
+                            CreatedAt = new DateTime(2026, 1, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Dương Thủ Kho",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Warehouse",
+                            Username = "ware03"
+                        },
+                        new
+                        {
+                            UserId = 21,
+                            CreatedAt = new DateTime(2026, 1, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Lý Nhập Hàng",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Warehouse",
+                            Username = "ware04"
+                        },
+                        new
+                        {
+                            UserId = 22,
+                            CreatedAt = new DateTime(2026, 1, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Đặng Hỗ Trợ",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Admin",
+                            Username = "admin_backup"
+                        },
+                        new
+                        {
+                            UserId = 23,
+                            CreatedAt = new DateTime(2026, 1, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Trương Vận Chuyển",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Warehouse",
+                            Username = "ware05"
+                        },
+                        new
+                        {
+                            UserId = 24,
+                            CreatedAt = new DateTime(2026, 1, 24, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FullName = "Mai Giám Sát",
+                            IsActive = true,
+                            PasswordHash = "123456",
+                            Role = "Admin",
+                            Username = "supervisor"
                         });
                 });
 
@@ -1127,9 +1217,7 @@ namespace MiniSupermarket.API.Migrations
                 {
                     b.HasOne("MiniSupermarket.API.Models.Customer", "Customer")
                         .WithMany("Orders")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CustomerId");
 
                     b.HasOne("MiniSupermarket.API.Models.User", "User")
                         .WithMany("Orders")

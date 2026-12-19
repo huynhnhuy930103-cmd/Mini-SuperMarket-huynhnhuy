@@ -18,9 +18,8 @@ namespace MiniSupermarket.API.Models
         [StringLength(30)]
         public string OrderCode { get; set; } = string.Empty;
 
-        // Khách hàng thực hiện giao dịch
-        [Required]
-        public int CustomerId { get; set; }
+        // Khách hàng (nullable)
+        public int? CustomerId { get; set; }
 
         [ForeignKey(nameof(CustomerId))]
         public virtual Customer? Customer { get; set; }

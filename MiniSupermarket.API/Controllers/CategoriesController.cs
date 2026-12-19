@@ -68,8 +68,9 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 4. CREATE: Thêm danh mục
+        // 4. CREATE: Thêm danh mục (Admin & Warehouse)
         [HttpPost]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Category newCat)
         {
             if (!ModelState.IsValid)
@@ -98,8 +99,9 @@ namespace MiniSupermarket.API.Controllers
             );
         }
 
-        // 5. UPDATE: Cập nhật danh mục
+        // 5. UPDATE: Cập nhật danh mục (Admin & Warehouse)
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(
             int id,
             [FromBody] Category updateCat)

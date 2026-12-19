@@ -1,4 +1,3 @@
-
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -23,6 +22,7 @@ namespace MiniSupermarket.WinForms
         private Button btnUpdate;
         private Button btnDelete;
         private Button btnSearch;
+        private Button btnBack;
 
         // Lấy HttpClient đã gắn JWT Token
         private HttpClient GetAuthenticatedClient()
@@ -41,185 +41,367 @@ namespace MiniSupermarket.WinForms
             this.Load += FormCategoryManagement_Load;
         }
 
-        // Kiểm tra quyền khi mở form
-        private void FormCategoryManagement_Load(object sender, EventArgs e)
+        // Kiểm tra quyền và tự động tải dữ liệu khi mở form
+        private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
             if (SessionManager.CurrentRole != "Admin")
             {
                 btnDelete.Enabled = false;
+                btnDelete.BackColor = Color.FromArgb(148, 163, 184);
                 btnDelete.Text = "Xóa (Chỉ Admin)";
             }
 
-            this.Text =
-                "Quản lý danh mục - Quyền hiện tại: "
-                + SessionManager.CurrentRole;
+            if (!this.TopLevel && btnBack != null)
+            {
+                btnBack.Visible = false;
+            }
+
+            this.Text = "Quản lý danh mục - Quyền hiện tại: " + SessionManager.CurrentRole;
+
+            if (SessionManager.IsLoggedIn)
+            {
+                try
+                {
+                    await LoadCategoriesWithoutMessage();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        "Không tải được danh sách!\n" + ex.Message,
+                        "Lỗi",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error
+                    );
+                }
+            }
         }
 
-        // Tạo giao diện
+        // Tạo giao diện responsive đồng bộ với FormMainShell
         private void CreateInterface()
         {
+            this.AutoScaleMode = AutoScaleMode.None;
             this.Text = "Quản lý danh mục - MiniSupermarket";
-            this.Size = new Size(1000, 700);
+            this.ClientSize = new Size(1026, 636);
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.BackColor = Color.FromArgb(244, 245, 247);
+            this.Font = new Font("Segoe UI", 9.5F);
 
-            // Tiêu đề
-            Label lblTitle = new Label();
-            lblTitle.Text = "QUẢN LÝ DANH MỤC";
-            lblTitle.Location = new Point(300, 20);
-            lblTitle.Size = new Size(450, 45);
-            this.Controls.Add(lblTitle);
+            // Thanh tìm kiếm phía trên
+            Panel panelSearchBar = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 58,
+                BackColor = Color.White,
+                Padding = new Padding(12, 10, 12, 10)
+            };
 
-            // Mã danh mục
-            AddLabel("Mã danh mục:", 60, 100);
+            FlowLayoutPanel searchFlow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false
+            };
 
-            txtId = new TextBox();
-            txtId.Name = "txtId";
-            txtId.Location = new Point(200, 100);
-            txtId.Size = new Size(280, 30);
-            txtId.ReadOnly = true;
-            this.Controls.Add(txtId);
+            Label lblSearch = new Label
+            {
+                Text = "Tìm theo tên danh mục:",
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Margin = new Padding(0, 8, 10, 0),
+                UseMnemonic = false
+            };
 
-            // Tên danh mục
-            AddLabel("Tên danh mục:", 60, 150);
+            txtKeyword = new TextBox
+            {
+                Name = "txtKeyword",
+                Font = new Font("Segoe UI", 10F),
+                Width = 300,
+                Margin = new Padding(0, 5, 14, 0)
+            };
 
-            txtCategoryName = new TextBox();
-            txtCategoryName.Name = "txtCategoryName";
-            txtCategoryName.Location = new Point(200, 150);
-            txtCategoryName.Size = new Size(280, 30);
-            this.Controls.Add(txtCategoryName);
+            btnSearch = CreateStyledButton("Tìm kiếm", "btnSearch", Color.FromArgb(41, 100, 180));
+            btnSearch.Dock = DockStyle.None;
+            btnSearch.Size = new Size(115, 32);
+            btnSearch.Margin = new Padding(0, 3, 10, 0);
 
-            // Mô tả
-            AddLabel("Mô tả:", 60, 200);
+            Button btnShowAll = CreateStyledButton("Tất cả", "btnShowAll", Color.FromArgb(100, 116, 139));
+            btnShowAll.Dock = DockStyle.None;
+            btnShowAll.Size = new Size(95, 32);
+            btnShowAll.Margin = new Padding(0, 3, 10, 0);
+            btnShowAll.Click += async (s, e) =>
+            {
+                txtKeyword.Clear();
+                await LoadCategoriesWithoutMessage();
+            };
 
-            txtDescription = new TextBox();
-            txtDescription.Name = "txtDescription";
-            txtDescription.Location = new Point(200, 200);
-            txtDescription.Size = new Size(600, 65);
-            txtDescription.Multiline = true;
-            this.Controls.Add(txtDescription);
+            btnBack = CreateStyledButton("← Trang chủ", "btnBack", Color.FromArgb(51, 65, 85));
+            btnBack.Dock = DockStyle.None;
+            btnBack.Size = new Size(120, 32);
+            btnBack.Margin = new Padding(0, 3, 0, 0);
+            btnBack.Click += (s, e) => this.Close();
 
-            // Các nút chức năng
-            btnLoad = CreateButton("Tải danh sách", "btnLoad", 60, 290);
-            btnAdd = CreateButton("Thêm", "btnAdd", 220, 290);
-            btnUpdate = CreateButton("Cập nhật", "btnUpdate", 380, 290);
-            btnDelete = CreateButton("Xóa", "btnDelete", 540, 290);
+            searchFlow.Controls.Add(lblSearch);
+            searchFlow.Controls.Add(txtKeyword);
+            searchFlow.Controls.Add(btnSearch);
+            searchFlow.Controls.Add(btnShowAll);
+            searchFlow.Controls.Add(btnBack);
+            panelSearchBar.Controls.Add(searchFlow);
 
-            // Tìm kiếm
-            AddLabel("Tìm kiếm:", 60, 360);
+            // Bố cục 2 cột: Bảng (66%) - Chi tiết (34%)
+            TableLayoutPanel contentLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Padding = new Padding(0, 10, 0, 0)
+            };
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
+            contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            txtKeyword = new TextBox();
-            txtKeyword.Name = "txtKeyword";
-            txtKeyword.Location = new Point(200, 360);
-            txtKeyword.Size = new Size(400, 30);
-            this.Controls.Add(txtKeyword);
+            // Cột trái: Danh sách danh mục
+            Panel panelGrid = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                Margin = new Padding(0, 0, 6, 0),
+                Padding = new Padding(12)
+            };
 
-            btnSearch = CreateButton("Tìm kiếm", "btnSearch", 630, 355);
+            Label lblList = new Label
+            {
+                Text = "DANH SÁCH DANH MỤC NHÓM HÀNG",
+                Dock = DockStyle.Top,
+                Height = 30,
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(24, 30, 48),
+                UseMnemonic = false
+            };
 
-            // Tiêu đề bảng
-            Label lblList = new Label();
-            lblList.Text = "DANH SÁCH DANH MỤC";
-            lblList.Location = new Point(60, 420);
-            lblList.Size = new Size(350, 30);
-            this.Controls.Add(lblList);
+            dgvCategories = new DataGridView
+            {
+                Name = "dgvCategories",
+                Dock = DockStyle.Fill,
+                BackgroundColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                AutoGenerateColumns = false,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                RowHeadersVisible = false,
+                MultiSelect = false,
+                EnableHeadersVisualStyles = false,
+                ColumnHeadersHeight = 34,
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
+                Font = new Font("Segoe UI", 9.5F)
+            };
+            dgvCategories.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
+            dgvCategories.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            dgvCategories.RowTemplate.Height = 30;
 
-            // Bảng dữ liệu
-            dgvCategories = new DataGridView();
-            dgvCategories.Name = "dgvCategories";
-            dgvCategories.Location = new Point(60, 460);
-            dgvCategories.Size = new Size(850, 170);
+            dgvCategories.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "CategoryId",
+                DataPropertyName = "CategoryId",
+                HeaderText = "Mã DM",
+                Width = 75,
+                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
+            });
+            dgvCategories.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "CategoryName",
+                DataPropertyName = "CategoryName",
+                HeaderText = "Tên danh mục",
+                Width = 220
+            });
+            dgvCategories.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Description",
+                DataPropertyName = "Description",
+                HeaderText = "Mô tả",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            });
 
-            dgvCategories.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.Fill;
+            panelGrid.Controls.Add(dgvCategories);
+            panelGrid.Controls.Add(lblList);
 
-            dgvCategories.ReadOnly = true;
-            dgvCategories.AllowUserToAddRows = false;
-            dgvCategories.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
+            // Cột phải: Chi tiết & thao tác
+            Panel panelDetails = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                Margin = new Padding(6, 0, 0, 0),
+                Padding = new Padding(16)
+            };
 
-            dgvCategories.RowHeadersVisible = false;
-            dgvCategories.MultiSelect = false;
+            Panel detailsBody = new Panel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true
+            };
 
-            this.Controls.Add(dgvCategories);
+            Label lblDetailTitle = new Label
+            {
+                Text = "CHI TIẾT DANH MỤC",
+                Dock = DockStyle.Top,
+                Height = 28,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(24, 30, 48),
+                UseMnemonic = false
+            };
 
-            // Gắn sự kiện cho các nút
+            Label lblId = CreateFieldLabel("Mã danh mục:");
+            txtId = new TextBox
+            {
+                Name = "txtId",
+                Dock = DockStyle.Top,
+                Font = new Font("Segoe UI", 10F),
+                ReadOnly = true
+            };
+
+            Label lblName = CreateFieldLabel("Tên danh mục:");
+            txtCategoryName = new TextBox
+            {
+                Name = "txtCategoryName",
+                Dock = DockStyle.Top,
+                Font = new Font("Segoe UI", 10F)
+            };
+
+            Label lblDesc = CreateFieldLabel("Mô tả:");
+            txtDescription = new TextBox
+            {
+                Name = "txtDescription",
+                Dock = DockStyle.Top,
+                Font = new Font("Segoe UI", 10F),
+                Multiline = true,
+                Height = 96,
+                ScrollBars = ScrollBars.Vertical
+            };
+
+            TableLayoutPanel btnRow1 = CreateButtonRow(
+                btnLoad = CreateStyledButton("Tải danh sách", "btnLoad", Color.FromArgb(51, 65, 85)),
+                btnAdd = CreateStyledButton("Thêm mới", "btnAdd", Color.FromArgb(22, 163, 74))
+            );
+            TableLayoutPanel btnRow2 = CreateButtonRow(
+                btnUpdate = CreateStyledButton("Cập nhật", "btnUpdate", Color.FromArgb(41, 100, 180)),
+                btnDelete = CreateStyledButton("Xóa", "btnDelete", Color.FromArgb(220, 38, 38))
+            );
+
+            Button btnClear = CreateStyledButton("Làm mới ô nhập", "btnClear", Color.FromArgb(100, 116, 139));
+            btnClear.Dock = DockStyle.Top;
+            btnClear.Height = 36;
+            btnClear.Click += (s, e) => ClearInputs();
+
+            // Thêm theo thứ tự ngược vì DockStyle.Top xếp phần tử mới lên trên cùng
+            detailsBody.Controls.Add(btnClear);
+            detailsBody.Controls.Add(CreateSpacer(8));
+            detailsBody.Controls.Add(btnRow2);
+            detailsBody.Controls.Add(CreateSpacer(8));
+            detailsBody.Controls.Add(btnRow1);
+            detailsBody.Controls.Add(CreateSpacer(18));
+            detailsBody.Controls.Add(txtDescription);
+            detailsBody.Controls.Add(lblDesc);
+            detailsBody.Controls.Add(CreateSpacer(10));
+            detailsBody.Controls.Add(txtCategoryName);
+            detailsBody.Controls.Add(lblName);
+            detailsBody.Controls.Add(CreateSpacer(10));
+            detailsBody.Controls.Add(txtId);
+            detailsBody.Controls.Add(lblId);
+            detailsBody.Controls.Add(CreateSpacer(8));
+            detailsBody.Controls.Add(lblDetailTitle);
+
+            panelDetails.Controls.Add(detailsBody);
+
+            contentLayout.Controls.Add(panelGrid, 0, 0);
+            contentLayout.Controls.Add(panelDetails, 1, 0);
+
+            this.Controls.Add(contentLayout);
+            this.Controls.Add(panelSearchBar);
+
+            // Gắn sự kiện
             btnLoad.Click += btnLoad_Click;
             btnAdd.Click += btnAdd_Click;
             btnUpdate.Click += btnUpdate_Click;
             btnDelete.Click += btnDelete_Click;
             btnSearch.Click += btnSearch_Click;
-
-
-            Button btnBack = new Button
-            {
-                Text = "← Trang chủ",
-                Location = new Point(760, 300),
-                Size = new Size(140, 38)
-            };
-
-            btnBack.Click += (s, e) =>
-            {
-                this.Close();
-            };
-
-            this.Controls.Add(btnBack);
-            // Sự kiện chọn dòng
             dgvCategories.CellClick += dgvCategories_CellClick;
         }
 
-        // Hàm tạo Label
-        private void AddLabel(string text, int x, int y)
+        private Label CreateFieldLabel(string text)
         {
-            Label lbl = new Label();
-            lbl.Text = text;
-            lbl.Location = new Point(x, y);
-            lbl.Size = new Size(130, 30);
-            this.Controls.Add(lbl);
+            return new Label
+            {
+                Text = text,
+                Dock = DockStyle.Top,
+                Height = 24,
+                Font = new Font("Segoe UI", 9.5F),
+                TextAlign = ContentAlignment.MiddleLeft,
+                UseMnemonic = false
+            };
         }
 
-        // Hàm tạo Button
-        private Button CreateButton(
-            string text, string name, int x, int y)
+        private Button CreateStyledButton(string text, string name, Color bgColor)
         {
-            Button btn = new Button();
-
-            btn.Text = text;
-            btn.Name = name;
-            btn.Location = new Point(x, y);
-            btn.Size = new Size(135, 40);
-
-            this.Controls.Add(btn);
-
+            Button btn = new Button
+            {
+                Text = text,
+                Name = name,
+                Dock = DockStyle.Fill,
+                BackColor = bgColor,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false
+            };
+            btn.FlatAppearance.BorderSize = 0;
             return btn;
+        }
+
+        private TableLayoutPanel CreateButtonRow(Button left, Button right)
+        {
+            left.Margin = new Padding(0, 0, 4, 0);
+            right.Margin = new Padding(4, 0, 0, 0);
+
+            TableLayoutPanel row = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 38,
+                ColumnCount = 2,
+                RowCount = 1
+            };
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            row.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            row.Controls.Add(left, 0, 0);
+            row.Controls.Add(right, 1, 0);
+            return row;
+        }
+
+        private Panel CreateSpacer(int height)
+        {
+            return new Panel { Dock = DockStyle.Top, Height = height };
         }
 
         // Kiểm tra lỗi phản hồi từ API
         private async Task CheckResponse(HttpResponseMessage response)
         {
-            if (response.StatusCode ==
-                System.Net.HttpStatusCode.Unauthorized)
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 SessionManager.Logout();
-
-                throw new Exception(
-                    "Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn!"
-                );
+                throw new Exception("Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn!");
             }
 
-            if (response.StatusCode ==
-                System.Net.HttpStatusCode.Forbidden)
+            if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
             {
-                throw new Exception(
-                    "Bạn không có quyền thực hiện chức năng này!"
-                );
+                throw new Exception("Bạn không có quyền thực hiện chức năng này!");
             }
 
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
-
-                throw new Exception(
-                    "API trả về lỗi: " + error
-                );
+                throw new Exception("API trả về lỗi: " + error);
             }
         }
 
@@ -234,35 +416,12 @@ namespace MiniSupermarket.WinForms
             try
             {
                 btnLoad.Enabled = false;
-
-                HttpClient client = GetAuthenticatedClient();
-
-                HttpResponseMessage response =
-                    await client.GetAsync("categories");
-
-                await CheckResponse(response);
-
-                List<Category> categories =
-                    await response.Content.ReadFromJsonAsync<List<Category>>();
-
-                dgvCategories.DataSource = null;
-                dgvCategories.DataSource = categories;
-
-                MessageBox.Show(
-                    "Tải danh sách danh mục thành công!",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                await LoadCategoriesWithoutMessage();
+                MessageBox.Show("Tải danh sách danh mục thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Không tải được danh sách!\n" + ex.Message,
-                    "Lỗi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                MessageBox.Show("Không tải được danh sách!\n" + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -283,34 +442,22 @@ namespace MiniSupermarket.WinForms
             try
             {
                 HttpClient client = GetAuthenticatedClient();
-
                 Category newCategory = new Category
                 {
                     CategoryName = txtCategoryName.Text.Trim(),
                     Description = txtDescription.Text.Trim()
                 };
 
-                HttpResponseMessage response =
-                    await client.PostAsJsonAsync(
-                        "categories",
-                        newCategory
-                    );
-
+                HttpResponseMessage response = await client.PostAsJsonAsync("categories", newCategory);
                 await CheckResponse(response);
 
-                MessageBox.Show("Thêm danh mục thành công!");
-
+                MessageBox.Show("Thêm danh mục thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ClearInputs();
                 await LoadCategoriesWithoutMessage();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Thêm danh mục thất bại: " + ex.Message,
-                    "Lỗi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                MessageBox.Show("Thêm danh mục thất bại: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -318,7 +465,6 @@ namespace MiniSupermarket.WinForms
         private async void btnUpdate_Click(object sender, EventArgs e)
         {
             int id;
-
             if (!int.TryParse(txtId.Text, out id))
             {
                 MessageBox.Show("Vui lòng chọn danh mục cần cập nhật!");
@@ -334,7 +480,6 @@ namespace MiniSupermarket.WinForms
             try
             {
                 HttpClient client = GetAuthenticatedClient();
-
                 Category updateCategory = new Category
                 {
                     CategoryId = id,
@@ -342,27 +487,16 @@ namespace MiniSupermarket.WinForms
                     Description = txtDescription.Text.Trim()
                 };
 
-                HttpResponseMessage response =
-                    await client.PutAsJsonAsync(
-                        "categories/" + id,
-                        updateCategory
-                    );
-
+                HttpResponseMessage response = await client.PutAsJsonAsync("categories/" + id, updateCategory);
                 await CheckResponse(response);
 
-                MessageBox.Show("Cập nhật danh mục thành công!");
-
+                MessageBox.Show("Cập nhật danh mục thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ClearInputs();
                 await LoadCategoriesWithoutMessage();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Cập nhật thất bại: " + ex.Message,
-                    "Lỗi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                MessageBox.Show("Cập nhật thất bại: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -376,7 +510,6 @@ namespace MiniSupermarket.WinForms
             }
 
             int id;
-
             if (!int.TryParse(txtId.Text, out id))
             {
                 MessageBox.Show("Vui lòng chọn danh mục cần xóa!");
@@ -390,33 +523,21 @@ namespace MiniSupermarket.WinForms
                 MessageBoxIcon.Question
             );
 
-            if (confirm != DialogResult.Yes)
-            {
-                return;
-            }
+            if (confirm != DialogResult.Yes) return;
 
             try
             {
                 HttpClient client = GetAuthenticatedClient();
-
-                HttpResponseMessage response =
-                    await client.DeleteAsync("categories/" + id);
-
+                HttpResponseMessage response = await client.DeleteAsync("categories/" + id);
                 await CheckResponse(response);
 
-                MessageBox.Show("Xóa danh mục thành công!");
-
+                MessageBox.Show("Xóa danh mục thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ClearInputs();
                 await LoadCategoriesWithoutMessage();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Xóa thất bại: " + ex.Message,
-                    "Lỗi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                MessageBox.Show("Xóa thất bại: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -433,59 +554,33 @@ namespace MiniSupermarket.WinForms
             try
             {
                 HttpClient client = GetAuthenticatedClient();
-
-                string keyword = Uri.EscapeDataString(
-                    txtKeyword.Text.Trim()
-                );
-
-                HttpResponseMessage response =
-                    await client.GetAsync(
-                        "categories/search?keyword=" + keyword
-                    );
-
+                string keyword = Uri.EscapeDataString(txtKeyword.Text.Trim());
+                HttpResponseMessage response = await client.GetAsync("categories/search?keyword=" + keyword);
                 await CheckResponse(response);
 
-                List<Category> result =
-                    await response.Content.ReadFromJsonAsync<List<Category>>();
-
+                List<Category> result = await response.Content.ReadFromJsonAsync<List<Category>>();
                 dgvCategories.DataSource = null;
                 dgvCategories.DataSource = result;
 
-                MessageBox.Show(
-                    "Tìm kiếm hoàn tất! Tìm thấy " +
-                    (result == null ? 0 : result.Count) +
-                    " danh mục."
-                );
+                MessageBox.Show("Tìm kiếm hoàn tất! Tìm thấy " + (result == null ? 0 : result.Count) + " danh mục.");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Tìm kiếm thất bại: " + ex.Message,
-                    "Lỗi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                MessageBox.Show("Tìm kiếm thất bại: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // Tải lại bảng không hiện thông báo
         private async Task LoadCategoriesWithoutMessage()
         {
             HttpClient client = GetAuthenticatedClient();
-
-            HttpResponseMessage response =
-                await client.GetAsync("categories");
-
+            HttpResponseMessage response = await client.GetAsync("categories");
             await CheckResponse(response);
 
-            List<Category> categories =
-                await response.Content.ReadFromJsonAsync<List<Category>>();
-
+            List<Category> categories = await response.Content.ReadFromJsonAsync<List<Category>>();
             dgvCategories.DataSource = null;
             dgvCategories.DataSource = categories;
         }
 
-        // Xóa thông tin trên các ô nhập
         private void ClearInputs()
         {
             txtId.Clear();
@@ -494,39 +589,22 @@ namespace MiniSupermarket.WinForms
             dgvCategories.ClearSelection();
         }
 
-        // Chọn dòng trong bảng
-        private void dgvCategories_CellClick(
-            object sender, DataGridViewCellEventArgs e)
+        private void dgvCategories_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
             {
                 DataGridViewRow row = dgvCategories.Rows[e.RowIndex];
-
-                txtId.Text =
-                    row.Cells["CategoryId"].Value == null
-                    ? ""
-                    : row.Cells["CategoryId"].Value.ToString();
-
-                txtCategoryName.Text =
-                    row.Cells["CategoryName"].Value == null
-                    ? ""
-                    : row.Cells["CategoryName"].Value.ToString();
-
-                txtDescription.Text =
-                    row.Cells["Description"].Value == null
-                    ? ""
-                    : row.Cells["Description"].Value.ToString();
+                txtId.Text = row.Cells["CategoryId"].Value == null ? "" : row.Cells["CategoryId"].Value.ToString();
+                txtCategoryName.Text = row.Cells["CategoryName"].Value == null ? "" : row.Cells["CategoryName"].Value.ToString();
+                txtDescription.Text = row.Cells["Description"].Value == null ? "" : row.Cells["Description"].Value.ToString();
             }
         }
     }
 
-    // Model nhận dữ liệu danh mục từ API
     public class Category
     {
         public int CategoryId { get; set; }
-
         public string CategoryName { get; set; }
-
         public string Description { get; set; }
     }
 }

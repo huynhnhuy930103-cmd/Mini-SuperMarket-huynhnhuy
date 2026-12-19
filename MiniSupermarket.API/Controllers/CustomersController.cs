@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -72,6 +72,28 @@ namespace MiniSupermarket.API.Controllers
                 .ToListAsync();
 
             return Ok(result);
+        }
+
+        // 3.5. LOOKUP BY PHONE: Tra cứu khách hàng theo SĐT (phục vụ màn hình POS)
+        [HttpGet("phone/{phoneNumber}")]
+        public async Task<IActionResult> GetByPhone(string phoneNumber)
+        {
+            if (string.IsNullOrWhiteSpace(phoneNumber))
+            {
+                return BadRequest(new { message = "Số điện thoại không được để trống!" });
+            }
+
+            string normalized = phoneNumber.Trim();
+            var customer = await _context.Customers
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.PhoneNumber == normalized);
+
+            if (customer == null)
+            {
+                return NotFound(new { message = "Không tìm thấy khách hàng với số điện thoại này!" });
+            }
+
+            return Ok(customer);
         }
 
         // 4. CREATE: Thêm khách hàng

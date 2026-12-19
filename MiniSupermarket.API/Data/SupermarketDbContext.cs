@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Models;
 
@@ -123,7 +123,17 @@ namespace MiniSupermarket.API.Data
                 new User { UserId = 12, Username = "cashier10", PasswordHash = "123456", FullName = "Ngô Thị Oanh", Role = "Cashier", IsActive = true, CreatedAt = new DateTime(2026, 1, 12) },
                 new User { UserId = 13, Username = "cashier11", PasswordHash = "123456", FullName = "Dương Minh Phúc", Role = "Cashier", IsActive = true, CreatedAt = new DateTime(2026, 1, 13) },
                 new User { UserId = 14, Username = "cashier12", PasswordHash = "123456", FullName = "Hồ Thị Quỳnh", Role = "Cashier", IsActive = true, CreatedAt = new DateTime(2026, 1, 14) },
-                new User { UserId = 15, Username = "cashier13", PasswordHash = "123456", FullName = "Mai Quốc Thắng", Role = "Cashier", IsActive = true, CreatedAt = new DateTime(2026, 1, 15) }
+                new User { UserId = 15, Username = "cashier13", PasswordHash = "123456", FullName = "Mai Quốc Thắng", Role = "Cashier", IsActive = true, CreatedAt = new DateTime(2026, 1, 15) },
+                // Bổ sung tài khoản kiểm thử phân quyền Buổi 4 (Admin / Warehouse)
+                new User { UserId = 16, Username = "admin01", PasswordHash = "123456", FullName = "Nguyễn Quản Trị", Role = "Admin", IsActive = true, CreatedAt = new DateTime(2026, 1, 16) },
+                new User { UserId = 17, Username = "admin02", PasswordHash = "123456", FullName = "Trần Giám Đốc", Role = "Admin", IsActive = true, CreatedAt = new DateTime(2026, 1, 17) },
+                new User { UserId = 18, Username = "ware01", PasswordHash = "123456", FullName = "Ngô Quản Kho", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 18) },
+                new User { UserId = 19, Username = "ware02", PasswordHash = "123456", FullName = "Bùi Kiểm Kê", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 19) },
+                new User { UserId = 20, Username = "ware03", PasswordHash = "123456", FullName = "Dương Thủ Kho", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 20) },
+                new User { UserId = 21, Username = "ware04", PasswordHash = "123456", FullName = "Lý Nhập Hàng", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 21) },
+                new User { UserId = 22, Username = "admin_backup", PasswordHash = "123456", FullName = "Đặng Hỗ Trợ", Role = "Admin", IsActive = true, CreatedAt = new DateTime(2026, 1, 22) },
+                new User { UserId = 23, Username = "ware05", PasswordHash = "123456", FullName = "Trương Vận Chuyển", Role = "Warehouse", IsActive = true, CreatedAt = new DateTime(2026, 1, 23) },
+                new User { UserId = 24, Username = "supervisor", PasswordHash = "123456", FullName = "Mai Giám Sát", Role = "Admin", IsActive = true, CreatedAt = new DateTime(2026, 1, 24) }
             );
 
             // Data Seeding: Orders
