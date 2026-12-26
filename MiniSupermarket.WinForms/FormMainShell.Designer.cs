@@ -9,6 +9,7 @@ namespace MiniSupermarket.WinForms
         private System.Windows.Forms.Label lblLogo;
         private System.Windows.Forms.FlowLayoutPanel panelMenu;
         private System.Windows.Forms.Button btnPOS;
+        private System.Windows.Forms.Button btnOrders;
         private System.Windows.Forms.Button btnCategory;
         private System.Windows.Forms.Button btnProduct;
         private System.Windows.Forms.Button btnCustomer;
@@ -39,6 +40,7 @@ namespace MiniSupermarket.WinForms
             this.panelSidebar = new System.Windows.Forms.Panel();
             this.panelMenu = new System.Windows.Forms.FlowLayoutPanel();
             this.btnPOS = new System.Windows.Forms.Button();
+            this.btnOrders = new System.Windows.Forms.Button();
             this.btnCategory = new System.Windows.Forms.Button();
             this.btnProduct = new System.Windows.Forms.Button();
             this.btnCustomer = new System.Windows.Forms.Button();
@@ -93,6 +95,7 @@ namespace MiniSupermarket.WinForms
             // panelMenu
             this.panelMenu.BackColor = System.Drawing.Color.FromArgb(24, 30, 48);
             this.panelMenu.Controls.Add(this.btnPOS);
+            this.panelMenu.Controls.Add(this.btnOrders);
             this.panelMenu.Controls.Add(this.btnCategory);
             this.panelMenu.Controls.Add(this.btnProduct);
             this.panelMenu.Controls.Add(this.btnCustomer);
@@ -108,19 +111,22 @@ namespace MiniSupermarket.WinForms
             this.ConfigureNavButton(this.btnPOS, "btnPOS", "🛒  Bán hàng (POS)", 0);
             this.btnPOS.Click += new System.EventHandler(this.btnPOS_Click);
 
-            this.ConfigureNavButton(this.btnCategory, "btnCategory", "📁  Quản lý Danh mục", 1);
+            this.ConfigureNavButton(this.btnOrders, "btnOrders", "🧾  Hóa đơn & Chi tiết", 1);
+            this.btnOrders.Click += new System.EventHandler(this.btnOrders_Click);
+
+            this.ConfigureNavButton(this.btnCategory, "btnCategory", "📁  Quản lý Danh mục", 2);
             this.btnCategory.Click += new System.EventHandler(this.btnCategory_Click);
 
-            this.ConfigureNavButton(this.btnProduct, "btnProduct", "📦  Quản lý Sản phẩm", 2);
+            this.ConfigureNavButton(this.btnProduct, "btnProduct", "📦  Quản lý Sản phẩm", 3);
             this.btnProduct.Click += new System.EventHandler(this.btnProduct_Click);
 
-            this.ConfigureNavButton(this.btnCustomer, "btnCustomer", "👥  Quản lý Khách hàng", 3);
+            this.ConfigureNavButton(this.btnCustomer, "btnCustomer", "👥  Quản lý Khách hàng", 4);
             this.btnCustomer.Click += new System.EventHandler(this.btnCustomer_Click);
 
-            this.ConfigureNavButton(this.btnReports, "btnReports", "📊  Báo cáo Doanh thu", 4);
+            this.ConfigureNavButton(this.btnReports, "btnReports", "📊  Báo cáo Doanh thu", 5);
             this.btnReports.Click += new System.EventHandler(this.btnReports_Click);
 
-            this.ConfigureNavButton(this.btnUserManage, "btnUserManage", "🛡  Quản trị Tài khoản", 5);
+            this.ConfigureNavButton(this.btnUserManage, "btnUserManage", "🛡  Quản trị Tài khoản", 6);
             this.btnUserManage.Click += new System.EventHandler(this.btnUserManage_Click);
 
             // panelUserFooter

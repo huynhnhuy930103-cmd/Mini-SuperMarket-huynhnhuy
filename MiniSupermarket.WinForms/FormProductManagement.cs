@@ -11,10 +11,45 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormProductManagement : Form
     {
+        private bool CanManageProducts
+        {
+            get
+            {
+                string role = SessionManager.CurrentRole ?? string.Empty;
+                return role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                    || role.Equals("Warehouse", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
         public FormProductManagement()
         {
             InitializeComponent();
             SetupProductGrid();
+            ApplyRolePermissions();
+        }
+
+        private void ApplyRolePermissions()
+        {
+            if (CanManageProducts)
+            {
+                return;
+            }
+
+            // Cashier chỉ được xem và tìm kiếm sản phẩm
+            txtBarcode.ReadOnly = true;
+            txtProductName.ReadOnly = true;
+            nudPrice.ReadOnly = true;
+            nudPrice.Increment = 0;
+            nudPrice.Enabled = false;
+            nudStock.ReadOnly = true;
+            nudStock.Increment = 0;
+            nudStock.Enabled = false;
+            cboCategory.Enabled = false;
+
+            btnAdd.Visible = false;
+            btnUpdate.Visible = false;
+            btnDelete.Visible = false;
+            btnRow2.Visible = false;
         }
 
         private void SetupProductGrid()
@@ -155,6 +190,12 @@ namespace MiniSupermarket.WinForms
 
         private async void btnAdd_Click(object sender, EventArgs e)
         {
+            if (!CanManageProducts)
+            {
+                MessageBox.Show("Bạn chỉ có quyền xem và tìm kiếm sản phẩm!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(txtBarcode.Text) || string.IsNullOrWhiteSpace(txtProductName.Text))
             {
                 MessageBox.Show("Vui lòng nhập đầy đủ Mã vạch và Tên sản phẩm!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -205,6 +246,12 @@ namespace MiniSupermarket.WinForms
 
         private async void btnUpdate_Click(object sender, EventArgs e)
         {
+            if (!CanManageProducts)
+            {
+                MessageBox.Show("Bạn chỉ có quyền xem và tìm kiếm sản phẩm!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+
             int id;
             if (!int.TryParse(txtId.Text, out id))
             {
@@ -256,6 +303,12 @@ namespace MiniSupermarket.WinForms
 
         private async void btnDelete_Click(object sender, EventArgs e)
         {
+            if (!CanManageProducts)
+            {
+                MessageBox.Show("Bạn chỉ có quyền xem và tìm kiếm sản phẩm!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+
             int id;
             if (!int.TryParse(txtId.Text, out id))
             {

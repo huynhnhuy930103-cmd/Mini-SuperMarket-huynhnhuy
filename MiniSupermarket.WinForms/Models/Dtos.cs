@@ -65,4 +65,38 @@ namespace MiniSupermarket.WinForms.Models
         public string BestSeller { get; set; } = string.Empty;
         public List<QuickReportOrderDto> Orders { get; set; } = new List<QuickReportOrderDto>();
     }
+
+    public class OrderDto
+    {
+        public int OrderId { get; set; }
+        public string OrderCode { get; set; } = string.Empty;
+        public DateTime OrderDate { get; set; }
+        public string CustomerName { get; set; } = string.Empty;
+        public string CashierName { get; set; } = string.Empty;
+        public int TotalItems { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal DiscountAmount { get; set; }
+        public decimal FinalAmount { get; set; }
+        public string PaymentMethod { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class OrderDetailDto
+    {
+        public int OrderDetailId { get; set; }
+        public int OrderId { get; set; }
+        public int ProductId { get; set; }
+        public string Barcode { get; set; } = string.Empty;
+        public string ProductName { get; set; } = string.Empty;
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public decimal SubTotal { get; set; }
+    }
+
+    public class OrderWithDetailsDto : OrderDto
+    {
+        public string CustomerPhone { get; set; } = string.Empty;
+        public string CashierFullName { get; set; } = string.Empty;
+        public List<OrderDetailDto> OrderDetails { get; set; } = new List<OrderDetailDto>();
+    }
 }

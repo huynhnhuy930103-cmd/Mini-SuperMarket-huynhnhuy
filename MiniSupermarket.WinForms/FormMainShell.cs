@@ -107,6 +107,7 @@ namespace MiniSupermarket.WinForms
                 case "ADMIN":
                     // Quản trị viên: Có toàn quyền sử dụng tất cả các nút
                     btnPOS.Visible = true;
+                    btnOrders.Visible = true;
                     btnCategory.Visible = true;
                     btnProduct.Visible = true;
                     btnCustomer.Visible = true;
@@ -115,11 +116,12 @@ namespace MiniSupermarket.WinForms
                     break;
 
                 case "CASHIER":
-                    // Thu ngân: Chỉ truy cập màn hình Bán hàng (POS) và Khách hàng
+                    // Thu ngân: Truy cập Bán hàng (POS), Hóa đơn & Chi tiết, Sản phẩm và Khách hàng
                     btnPOS.Visible = true;
+                    btnOrders.Visible = true;
+                    btnProduct.Visible = true;
                     btnCustomer.Visible = true;
                     btnCategory.Visible = false;
-                    btnProduct.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     break;
@@ -127,6 +129,7 @@ namespace MiniSupermarket.WinForms
                 case "WAREHOUSE":
                     // Thủ kho: Chỉ quản lý Danh mục nhóm hàng và Sản phẩm tồn kho
                     btnPOS.Visible = false;
+                    btnOrders.Visible = false;
                     btnCustomer.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
@@ -206,10 +209,21 @@ namespace MiniSupermarket.WinForms
             OpenChildForm(new FormPOS(), "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
         }
 
-        // 3. Quản lý Sản phẩm (Admin & Warehouse)
+        // 2b. Xem Hóa đơn & Chi tiết hóa đơn (Admin & Cashier)
+        private void btnOrders_Click(object sender, EventArgs e)
+        {
+            if (!HasRole("Admin", "Cashier"))
+            {
+                MessageBox.Show("Bạn không có quyền xem hóa đơn bán hàng!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+            OpenChildForm(new FormOrders(), "DANH SÁCH HÓA ĐƠN & CHI TIẾT (ORDER / ORDER DETAIL)", btnOrders);
+        }
+
+        // 3. Quản lý Sản phẩm (Admin, Warehouse & Cashier)
         private void btnProduct_Click(object sender, EventArgs e)
         {
-            if (!HasRole("Admin", "Warehouse"))
+            if (!HasRole("Admin", "Warehouse", "Cashier"))
             {
                 MessageBox.Show("Bạn không có quyền truy cập quản lý sản phẩm & kho hàng!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
                 return;

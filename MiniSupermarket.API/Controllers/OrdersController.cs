@@ -19,14 +19,33 @@ namespace MiniSupermarket.API.Controllers
             _context = context;
         }
 
-        // GET: /api/orders
+        // GET: /api/orders?keyword=...&date=yyyy-MM-dd
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] string? keyword = null, [FromQuery] DateTime? date = null)
         {
-            var orders = await _context.Orders
+            var query = _context.Orders
                 .AsNoTracking()
                 .Include(o => o.Customer)
                 .Include(o => o.User)
+                .AsQueryable();
+
+            if (date.HasValue)
+            {
+                DateTime startDate = date.Value.Date;
+                DateTime nextDate = startDate.AddDays(1);
+                query = query.Where(o => o.OrderDate >= startDate && o.OrderDate < nextDate);
+            }
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string kw = keyword.Trim();
+                query = query.Where(o =>
+                    o.OrderCode.Contains(kw) ||
+                    (o.Customer != null && o.Customer.CustomerName.Contains(kw)) ||
+                    (o.User != null && o.User.Username.Contains(kw)));
+            }
+
+            var orders = await query
                 .OrderByDescending(o => o.OrderDate)
                 .Select(o => new
                 {
@@ -45,6 +64,88 @@ namespace MiniSupermarket.API.Controllers
                 .ToListAsync();
 
             return Ok(orders);
+        }
+
+        // GET: /api/orders/{id} (Xem thông tin hóa đơn kèm danh sách OrderDetails)
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.Customer)
+                .Include(o => o.User)
+                .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
+                .Where(o => o.OrderId == id)
+                .Select(o => new
+                {
+                    o.OrderId,
+                    o.OrderCode,
+                    o.OrderDate,
+                    CustomerName = o.Customer != null ? o.Customer.CustomerName : "Khách vãng lai",
+                    CustomerPhone = o.Customer != null ? o.Customer.PhoneNumber : string.Empty,
+                    CashierName = o.User != null ? o.User.Username : string.Empty,
+                    CashierFullName = o.User != null ? o.User.FullName : string.Empty,
+                    o.TotalItems,
+                    o.TotalAmount,
+                    o.DiscountAmount,
+                    o.FinalAmount,
+                    o.PaymentMethod,
+                    o.Status,
+                    OrderDetails = o.OrderDetails
+                        .OrderBy(od => od.OrderDetailId)
+                        .Select(od => new
+                        {
+                            od.OrderDetailId,
+                            od.OrderId,
+                            od.ProductId,
+                            Barcode = od.Product != null ? od.Product.Barcode : string.Empty,
+                            ProductName = od.Product != null ? od.Product.ProductName : "Không xác định",
+                            od.Quantity,
+                            od.UnitPrice,
+                            od.SubTotal
+                        })
+                        .ToList()
+                })
+                .FirstOrDefaultAsync();
+
+            if (order == null)
+            {
+                return NotFound(new { message = $"Không tìm thấy hóa đơn ID = {id}!" });
+            }
+
+            return Ok(order);
+        }
+
+        // GET: /api/orders/{id}/details (Xem riêng danh sách chi tiết sản phẩm của hóa đơn)
+        [HttpGet("{id:int}/details")]
+        public async Task<IActionResult> GetOrderDetails(int id)
+        {
+            bool exists = await _context.Orders.AsNoTracking().AnyAsync(o => o.OrderId == id);
+            if (!exists)
+            {
+                return NotFound(new { message = $"Không tìm thấy hóa đơn ID = {id}!" });
+            }
+
+            var details = await _context.OrderDetails
+                .AsNoTracking()
+                .Include(od => od.Product)
+                .Where(od => od.OrderId == id)
+                .OrderBy(od => od.OrderDetailId)
+                .Select(od => new
+                {
+                    od.OrderDetailId,
+                    od.OrderId,
+                    od.ProductId,
+                    Barcode = od.Product != null ? od.Product.Barcode : string.Empty,
+                    ProductName = od.Product != null ? od.Product.ProductName : "Không xác định",
+                    od.Quantity,
+                    od.UnitPrice,
+                    od.SubTotal
+                })
+                .ToListAsync();
+
+            return Ok(details);
         }
 
         // POST: /api/orders/checkout (Giao dịch thanh toán POS có Transaction)
